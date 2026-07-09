@@ -1,0 +1,17 @@
+cmake_minimum_required(VERSION 3.15)
+
+project(nonogen VERSION 0.1 LANGUAGES CXX)
+
+SET(HEADERS
+    src/line_solver.h
+)
+
+SET(SOURCES
+    src/line_solver.cpp
+)
+
+add_library(${PROJECT_NAME}-lib STATIC ${SOURCES} ${HEADERS})
+add_executable(${PROJECT_NAME} src/main.cpp)
+target_link_libraries(${PROJECT_NAME} PRIVATE ${PROJECT_NAME}-lib)
+
+add_subdirectory(test)
