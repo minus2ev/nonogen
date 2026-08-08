@@ -68,3 +68,73 @@ bool LineSolver::dp(int i, int j, bool reverse) {
     // should never reach here
     return false;
 }
+
+bool LineSolver::can_be_empty(int i) {
+    if (i < 0 || i >= m_line.size() || m_line[i] == CellType::Filled) {
+        return false;
+    }
+    for (int j = 0; j <= m_clues.size(); ++j) {
+        if (dp(i, j, false) && dp(m_line.size() - i - 1, m_clues.size() - j, true)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool LineSolver::can_be_filled(int i) {
+    if (i < 0 || i >= m_line.size() || m_line[i] == CellType::Empty) {
+        return false;
+    }
+    for (int j = 0; j < m_clues.size(); ++j) {
+        // find leftmost and rightmost starting positions of valid block j
+        // placement covering i
+        int left = -1, right = -1;
+        for (int pos = i - m_clues[j] + 1; pos <= i; ++pos) {
+            if (pos < 0 || pos + m_clues[j] > m_line.size()) {
+                continue;
+            }
+            if (std::find(
+                    m_line.begin() + pos,
+                    m_line.begin() + pos + m_clues[j],
+                    CellType::Empty)
+                == m_line.begin() + pos + m_clues[j]) {
+                if (pos > 0 && m_line[pos - 1] == CellType::Filled) {
+                    // Filled cell to the left of possible block position
+                    continue;
+                }
+                if (pos < m_line.size() - m_clues[j] && m_line[pos + m_clues[j]] == CellType::Filled) {
+                    // Filled cell to the right of possible block position
+                    continue;
+                }
+                if (left == -1) {
+                    left = right = pos;
+                } else {
+                    right = pos;
+                }
+            }
+        }
+        if (left == -1 || right == -1) {
+            // clue j cannot fit over cell i
+            continue;
+        }
+        for (int pos = left; pos <= right; ++pos) {
+            bool left_fit, right_fit;
+            if (j == 0) {
+                // special case for the first block
+                left_fit = dp(pos, 0, false);
+            } else {
+                left_fit = dp(pos - 1, j, false);
+            }
+            if (j == m_clues.size() - 1) {
+                // special case for the last block
+                right_fit = dp(m_line.size() - pos - m_clues[j], 0, true);
+            } else {
+                right_fit = dp(m_line.size() - pos - m_clues[j] - 1, m_clues.size() - j - 1, true);
+            }
+            if (left_fit && right_fit) {
+                return true;
+            }
+        }
+    }
+    return false;
+}

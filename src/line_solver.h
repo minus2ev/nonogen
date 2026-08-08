@@ -12,9 +12,11 @@ public:
     std::vector<CellType> solve();
 
 PROTECTED_IN_DEBUG:
-    // Calculate (or fetch from cache) if the first i cells can be filled
-    // with the first j clues, reverse if requested
+    // dp() calculates (or fetches from cache) if the first i cells can be filled
+    // with the first j clues, in reverse order if requested
     bool dp(int i, int j, bool reverse);
+    bool can_be_empty(int i);
+    bool can_be_filled(int i);
 
 private:
     std::vector<CellType> m_line, m_line_reverse;

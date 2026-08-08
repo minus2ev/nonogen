@@ -1,6 +1,8 @@
 #include <catch2/catch_test_macros.hpp>
 #include "../src/line_solver.h"
 
+#include <iostream>
+
 class LineSolverTest : public LineSolver {
 public:
     LineSolverTest(const std::vector<CellType>& line, const std::vector<int>& clues)
@@ -8,18 +10,28 @@ public:
     bool call_dp(int i, int j, bool reverse) {
         return dp(i, j, reverse);
     }
+    bool call_can_be_empty(int i) {
+        return can_be_empty(i);
+    }
+    bool call_can_be_filled(int i) {
+        return can_be_filled(i);
+    }
 };
 
 TEST_CASE("DP") {
+    std::vector<CellType> line;
+    std::vector<int> clues;
+    LineSolverTest solver({}, {});
+
     // Standard fit with gap
-    std::vector<CellType> line = {CellType::Unknown,
-                                  CellType::Unknown,
-                                  CellType::Empty,
-                                  CellType::Unknown,
-                                  CellType::Unknown,
-                                  CellType::Unknown};
-    std::vector<int> clues = {1, 2};
-    LineSolverTest solver(line, clues);
+    line = {CellType::Unknown,
+            CellType::Unknown,
+            CellType::Empty,
+            CellType::Unknown,
+            CellType::Unknown,
+            CellType::Unknown};
+    clues = {1, 2};
+    solver = LineSolverTest{line, clues};
 
     REQUIRE(solver.call_dp(6, 2, false) == true);
     REQUIRE(solver.call_dp(4, 2, false) == false);
@@ -127,4 +139,134 @@ TEST_CASE("DP") {
     solver = LineSolverTest{line, clues};
 
     REQUIRE(solver.call_dp(2, 1, false) == false);
+}
+
+TEST_CASE("EmptyAndFilled") {
+    std::vector<CellType> line;
+    std::vector<int> clues;
+    LineSolverTest solver({}, {});
+    std::vector<bool> expectedEmpty, expectedFilled;
+
+    line = {CellType::Unknown,
+            CellType::Unknown,
+            CellType::Unknown,
+            CellType::Unknown,
+            CellType::Unknown};
+    clues = {4};
+    solver = LineSolverTest{line, clues};
+
+    expectedEmpty = {true, false, false, false, true};
+    expectedFilled = {true, true, true, true, true};
+    for (int i = 0; i < line.size(); ++i) {
+        REQUIRE(solver.call_can_be_empty(i) == expectedEmpty[i]);
+        REQUIRE(solver.call_can_be_filled(i) == expectedFilled[i]);
+    }
+
+    line = {CellType::Filled,
+            CellType::Unknown,
+            CellType::Unknown,
+            CellType::Unknown,
+            CellType::Filled};
+    clues = {1, 1};
+    solver = LineSolverTest{line, clues};
+
+    expectedEmpty = {false, true, true, true, false};
+    expectedFilled = {true, false, false, false, true};
+    for (int i = 0; i < line.size(); ++i) {
+        REQUIRE(solver.call_can_be_empty(i) == expectedEmpty[i]);
+        REQUIRE(solver.call_can_be_filled(i) == expectedFilled[i]);
+    }
+
+    line = {CellType::Unknown,
+            CellType::Unknown,
+            CellType::Unknown,
+            CellType::Unknown,
+            CellType::Unknown,
+            CellType::Unknown,
+            CellType::Unknown};
+    clues = {3, 3};
+    solver = LineSolverTest{line, clues};
+
+    expectedEmpty = {false, false, false, true, false, false, false};
+    expectedFilled = {true, true, true, false, true, true, true};
+    for (int i = 0; i < line.size(); ++i) {
+        REQUIRE(solver.call_can_be_empty(i) == expectedEmpty[i]);
+        REQUIRE(solver.call_can_be_filled(i) == expectedFilled[i]);
+    }
+
+    line = {CellType::Unknown,
+            CellType::Empty,
+            CellType::Filled,
+            CellType::Unknown,
+            CellType::Unknown,
+            CellType::Empty};
+    clues = {3};
+    solver = LineSolverTest{line, clues};
+
+    expectedEmpty = {true, true, false, false, false, true};
+    expectedFilled = {false, false, true, true, true, false};
+    for (int i = 0; i < line.size(); ++i) {
+        REQUIRE(solver.call_can_be_empty(i) == expectedEmpty[i]);
+        REQUIRE(solver.call_can_be_filled(i) == expectedFilled[i]);
+    }
+
+    line = {CellType::Unknown,
+            CellType::Unknown,
+            CellType::Unknown,
+            CellType::Unknown,
+            CellType::Filled,
+            CellType::Unknown,
+            CellType::Unknown};
+    clues = {2};
+    solver = LineSolverTest{line, clues};
+
+    expectedEmpty = {true, true, true, true, false, true, true};
+    expectedFilled = {false, false, false, true, true, true, false};
+    for (int i = 0; i < line.size(); ++i) {
+        REQUIRE(solver.call_can_be_empty(i) == expectedEmpty[i]);
+        REQUIRE(solver.call_can_be_filled(i) == expectedFilled[i]);
+    }
+
+    line = {CellType::Unknown,
+            CellType::Unknown,
+            CellType::Unknown,
+            CellType::Unknown};
+    clues = {};
+    solver = LineSolverTest{line, clues};
+
+    expectedEmpty = {true, true, true, true};
+    expectedFilled = {false, false, false, false};
+    for (int i = 0; i < line.size(); ++i) {
+        REQUIRE(solver.call_can_be_empty(i) == expectedEmpty[i]);
+        REQUIRE(solver.call_can_be_filled(i) == expectedFilled[i]);
+    }
+
+    line = {CellType::Filled,
+            CellType::Filled,
+            CellType::Filled};
+    clues = {1};
+    solver = LineSolverTest{line, clues};
+
+    expectedEmpty = {false, false, false};
+    expectedFilled = {false, false, false};
+    for (int i = 0; i < line.size(); ++i) {
+        REQUIRE(solver.call_can_be_empty(i) == expectedEmpty[i]);
+        REQUIRE(solver.call_can_be_filled(i) == expectedFilled[i]);
+    }
+
+    line = {CellType::Unknown,
+            CellType::Unknown,
+            CellType::Empty,
+            CellType::Unknown,
+            CellType::Unknown,
+            CellType::Unknown};
+    clues = {2, 3};
+    solver = LineSolverTest{line, clues};
+
+    expectedEmpty = {false, false, true, false, false, false};
+    expectedFilled = {true, true, false, true, true, true};
+    for (int i = 0; i < line.size(); ++i) {
+        REQUIRE(solver.call_can_be_empty(i) == expectedEmpty[i]);
+        REQUIRE(solver.call_can_be_filled(i) == expectedFilled[i]);
+    }
 }
