@@ -1,7 +1,8 @@
 #include <catch2/catch_test_macros.hpp>
 #include "../src/line_solver.h"
+#include "../src/puzzle_solver.h"
 
-#include <iostream>
+// #include <iostream>
 
 class LineSolverTest : public LineSolver {
 public:
@@ -139,7 +140,7 @@ TEST_CASE("DP") {
     solver = LineSolverTest{line, clues};
 
     REQUIRE(solver.call_dp(2, 1, false) == false);
-}
+};
 
 TEST_CASE("EmptyAndFilled") {
     std::vector<CellType> line;
@@ -269,4 +270,96 @@ TEST_CASE("EmptyAndFilled") {
         REQUIRE(solver.call_can_be_empty(i) == expectedEmpty[i]);
         REQUIRE(solver.call_can_be_filled(i) == expectedFilled[i]);
     }
-}
+};
+
+TEST_CASE("RealLineSolver") {
+    std::vector<CellType> line;
+    std::vector<int> clues;
+    LineSolverTest solver({}, {});
+    std::vector<bool> expectedEmpty, expectedFilled;
+
+    // discovered on real puzzle solve try
+    line = {CellType::Unknown,
+            CellType::Unknown,
+            CellType::Filled,
+            CellType::Unknown,
+            CellType::Unknown,
+            CellType::Unknown,
+            CellType::Unknown,
+            CellType::Unknown,
+            CellType::Unknown,
+            CellType::Unknown,
+            CellType::Unknown,
+            CellType::Filled};
+    clues = {1, 1, 1, 2, 1, 1};
+    solver = LineSolverTest{line, clues};
+
+    expectedEmpty = {false, true, false, true, false, true, false, false, true, false, true, false};
+    expectedFilled = {true, false, true, false, true, false, true, true, false, true, false, true};
+    for (int i = 0; i < line.size(); ++i) {
+        REQUIRE(solver.call_can_be_empty(i) == expectedEmpty[i]);
+        REQUIRE(solver.call_can_be_filled(i) == expectedFilled[i]);
+    }
+};
+
+TEST_CASE("FullPuzzleSolve") {
+    // https://www.nonograms.org/nonograms/i/81369
+    std::vector<std::vector<int>> col_clues{
+        {5, 1},
+        {2, 2, 1},
+        {1, 4, 1, 1},
+        {1, 2, 1, 1, 1},
+        {1, 1, 1, 1, 1, 1},
+        {1, 1, 1, 1, 1, 1},
+        {1, 1, 1, 2, 1, 1},
+        {1, 1, 2, 2, 1},
+        {1, 2, 2, 1},
+        {1, 6, 1},
+        {2, 1, 1},
+        {6, 1},
+        {1, 1},
+        {1, 2, 1},
+        {5, 1},
+        {1, 2},
+        {5, 1},
+        {1, 3}
+    };
+    std::vector<std::vector<int>> row_clues{
+        {6},
+        {2, 2},
+        {1, 6, 2, 2, 2},
+        {1, 2, 2, 1, 1, 1},
+        {1, 1, 2, 1, 1, 1, 1},
+        {1, 1, 1, 1, 1, 1, 1, 1},
+        {1, 1, 2, 1, 1, 5},
+        {1, 4, 6, 1},
+        {1, 3, 2},
+        {7, 1},
+        {1, 2},
+        {13}
+    };
+    PuzzleSolver solver{col_clues, row_clues};
+    REQUIRE(solver.solve());
+    std::vector<std::vector<int>> expected_raw{
+        {0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 1, 0},
+        {0, 1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 1},
+        {0, 1, 0, 1, 1, 1, 1, 0, 0, 1, 0, 1},
+        {1, 0, 1, 1, 0, 0, 0, 1, 0, 1, 0, 1},
+        {1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 1},
+        {1, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1},
+        {1, 0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1},
+        {1, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 1},
+        {1, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 1},
+        {0, 1, 0, 1, 1, 1, 1, 1, 1, 0, 0, 1},
+        {0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1},
+        {0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1},
+        {0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1},
+        {0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1},
+        {0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0},
+        {0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 1, 0},
+        {0, 0, 1, 1, 1, 1, 1, 0, 1, 0, 0, 0},
+        {0, 0, 1, 0, 0, 0, 1, 1, 1, 0, 0, 0}
+    };
+
+    // ToDo: https://www.nonograms.org/nonograms/i/33101
+};

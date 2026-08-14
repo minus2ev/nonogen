@@ -11,9 +11,20 @@ LineSolver::LineSolver(const std::vector<CellType>& line, const std::vector<int>
     std::reverse(m_clues_reverse.begin(), m_clues_reverse.end());
 }
 
-std::vector<CellType> LineSolver::solve() {
-    std::vector<CellType> result(m_line.size(), CellType::Unknown);
-    return result;
+SolveResult LineSolver::solve() {
+    std::vector<CellType> line{m_line};
+    for (int i = 0; i < m_line.size(); ++i) {
+        bool empty = can_be_empty(i);
+        bool filled = can_be_filled(i);
+        if (empty && !filled) {
+            line[i] = CellType::Empty;
+        } else if (!empty && filled) {
+            line[i] = CellType::Filled;
+        } else if (!empty && !filled) {
+            return {line, true, i};
+        }
+    }
+    return {line, false, -1};
 }
 
 bool LineSolver::dp(int i, int j, bool reverse) {
@@ -36,7 +47,7 @@ bool LineSolver::dp(int i, int j, bool reverse) {
     if (i == 0) { // && j > 0
         return false;
     }
-    // i, j - natural numbers for dp() calls; i-1, j-1 - zero-based indices
+    // note: i, j - natural numbers for dp() calls; i-1, j-1 - zero-based indices
     // cell i can be empty and first j clues can fit before
     if (line[i - 1] != CellType::Filled && dp(i - 1, j, reverse)) {
         m_cache[std::make_tuple(i, j, reverse)] = true;
@@ -53,7 +64,7 @@ bool LineSolver::dp(int i, int j, bool reverse) {
             // note: line[i - clues[j - 1] - 2] is safe because dp() would return false
             // otherwise (sanity, or i == 0 && j > 0 case) and block further evaluation
             result = dp(i - clues[j - 1] - 1, j - 1, reverse)
-                && line[i - clues[j - 1] - 2] != CellType::Filled;
+                && line[i - clues[j - 1] - 1] != CellType::Filled;
         }
         // check if the block actually fits
         result &= i >= clues[j - 1]
@@ -137,4 +148,13 @@ bool LineSolver::can_be_filled(int i) {
         }
     }
     return false;
+}
+
+void LineSolver::print_error(const SolveResult& res) {
+    if (!res.error) {
+        std::cerr << "No error." << std::endl;
+    } else {
+        std::cerr << "Error at position " << res.error_index << ", line:" << std::endl;
+        print_line(res.line);
+    }
 }

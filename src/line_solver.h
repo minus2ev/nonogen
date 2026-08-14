@@ -6,10 +6,17 @@
 
 #include "common.h"
 
+struct SolveResult {
+    std::vector<CellType> line;
+    bool error;
+    int error_index;
+};
+
 class LineSolver {
 public:
     LineSolver(const std::vector<CellType>& line, const std::vector<int>& clues);
-    std::vector<CellType> solve();
+    SolveResult solve();
+    static void print_error(const SolveResult& res);
 
 PROTECTED_IN_DEBUG:
     // dp() calculates (or fetches from cache) if the first i cells can be filled

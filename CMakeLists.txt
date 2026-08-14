@@ -5,10 +5,12 @@ project(nonogen VERSION 0.1 LANGUAGES CXX)
 SET(HEADERS
     src/common.h
     src/line_solver.h
+    src/puzzle_solver.h
 )
 
 SET(SOURCES
     src/line_solver.cpp
+    src/puzzle_solver.cpp
 )
 
 add_library(${PROJECT_NAME}-lib STATIC ${SOURCES} ${HEADERS})
