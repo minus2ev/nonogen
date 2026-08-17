@@ -1,7 +1,6 @@
 #include "line_solver.h"
 
 #include <algorithm>
-#include <iostream>
 
 LineSolver::LineSolver(const std::vector<CellType>& line, const std::vector<int>& clues)
     : m_line(line), m_clues(clues) {
@@ -39,10 +38,10 @@ bool LineSolver::dp(int i, int j, bool reverse) {
     // trivial cases
     if (j == 0) {
         return std::find(
-            line.begin(),
-            line.begin() + i,
+            line.cbegin(),
+            line.cbegin() + i,
             CellType::Filled
-        ) == line.begin() + i;
+        ) == line.cbegin() + i;
     }
     if (i == 0) { // && j > 0
         return false;
@@ -61,18 +60,16 @@ bool LineSolver::dp(int i, int j, bool reverse) {
             result = dp(i - clues[0], 0, reverse);
         } else {
             // general case
-            // note: line[i - clues[j - 1] - 2] is safe because dp() would return false
-            // otherwise (sanity, or i == 0 && j > 0 case) and block further evaluation
             result = dp(i - clues[j - 1] - 1, j - 1, reverse)
                 && line[i - clues[j - 1] - 1] != CellType::Filled;
         }
         // check if the block actually fits
         result &= i >= clues[j - 1]
             && std::find(
-                line.begin() + i - clues[j - 1],
-                line.begin() + i - 1,
+                line.cbegin() + i - clues[j - 1],
+                line.cbegin() + i - 1,
                 CellType::Empty
-            ) == line.begin() + i - 1;
+            ) == line.cbegin() + i - 1;
         m_cache[std::make_tuple(i, j, reverse)] = result;
         return result;
     }
@@ -105,10 +102,10 @@ bool LineSolver::can_be_filled(int i) {
                 continue;
             }
             if (std::find(
-                    m_line.begin() + pos,
-                    m_line.begin() + pos + m_clues[j],
+                    m_line.cbegin() + pos,
+                    m_line.cbegin() + pos + m_clues[j],
                     CellType::Empty)
-                == m_line.begin() + pos + m_clues[j]) {
+                == m_line.cbegin() + pos + m_clues[j]) {
                 if (pos > 0 && m_line[pos - 1] == CellType::Filled) {
                     // Filled cell to the left of possible block position
                     continue;

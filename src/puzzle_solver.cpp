@@ -97,7 +97,7 @@ bool PuzzleSolver::solve() {
         }
         if (!set_line(index, result.line)) {
             // result contradiction
-            std::cerr << "result contradiction" << std::endl;
+            std::cerr << "Result contradiction" << std::endl;
             return false;
         }
         print_grid(m_grid);
@@ -106,7 +106,7 @@ bool PuzzleSolver::solve() {
 
     bool solved = true;
     for (int i = 0; i < m_cols; ++i) {
-        solved &= std::find(m_grid[i].begin(), m_grid[i].end(), CellType::Unknown) == m_grid[i].end();
+        solved &= std::find(m_grid[i].cbegin(), m_grid[i].cend(), CellType::Unknown) == m_grid[i].cend();
     }
     return solved;
 }

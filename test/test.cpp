@@ -360,6 +360,12 @@ TEST_CASE("FullPuzzleSolve") {
         {0, 0, 1, 1, 1, 1, 1, 0, 1, 0, 0, 0},
         {0, 0, 1, 0, 0, 0, 1, 1, 1, 0, 0, 0}
     };
+    const auto grid = solver.get_grid();
+    for (int x = 0; x < grid.size(); ++x) {
+        for (int y = 0; y < grid[0].size(); ++y) {
+            REQUIRE(((grid[x][y] == CellType::Empty && expected_raw[x][y] == 0) || (grid[x][y] == CellType::Filled && expected_raw[x][y] == 1)));
+        }
+    }
 
     // ToDo: https://www.nonograms.org/nonograms/i/33101
 };

@@ -2,17 +2,19 @@
 
 #include <iostream>
 
+enum class CellType {
+    Unknown,
+    Empty,
+    Filled,
+};
+
 #ifdef NONOGEN_DEBUG
     #define PROTECTED_IN_DEBUG protected
 #else
     #define PROTECTED_IN_DEBUG private
 #endif
 
-enum class CellType {
-    Unknown,
-    Empty,
-    Filled,
-};
+#ifdef NONOGEN_DEBUG
 
 inline void print_line(const std::vector<CellType>& line) {
     for (int x = 0; x < line.size(); x++) {
@@ -21,7 +23,7 @@ inline void print_line(const std::vector<CellType>& line) {
         } else if (line[x] == CellType::Empty) {
             std::cerr << " ";
         } else if (line[x] == CellType::Filled) {
-            std::cerr << "█";
+            std::cerr << "#";
         }
     }
     std::cerr << std::endl;
@@ -35,9 +37,11 @@ inline void print_grid(const std::vector<std::vector<CellType>>& grid) {
             } else if (grid[x][y] == CellType::Empty) {
                 std::cerr << " ";
             } else if (grid[x][y] == CellType::Filled) {
-                std::cerr << "█";
+                std::cerr << "#";
             }
         }
         std::cerr << std::endl;
     }
 }
+
+#endif
