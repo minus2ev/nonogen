@@ -67,12 +67,12 @@ bool PuzzleSolver::solve() {
         return std::get<1>(a) > std::get<1>(b);
     });
     for (int i = 0; i < ranking.size(); ++i) {
-        m_queue.push_back(std::get<0>(ranking[i]));
+        m_task_queue.push(std::get<0>(ranking[i]));
     }
 
     // solve loop
-    for (; !m_queue.empty(); m_queue.pop_front()) {
-        const auto index = m_queue.front();
+    while (!m_task_queue.empty()) {
+        const auto index = m_task_queue.pop().value();
         const auto line = get_line(index);
         LineSolver solver{line, get_clues(index)};
         const auto result = solver.solve();
@@ -90,9 +90,8 @@ bool PuzzleSolver::solve() {
             ? LineIndex::LineType::ROW
             : LineIndex::LineType::COL;
         for (int i = 0; i < line.size(); ++i) {
-            if (line[i] != result.line[i]
-                && std::find(m_queue.cbegin(), m_queue.cend(), LineIndex{line_type, i}) == m_queue.cend()) {
-                m_queue.push_back({line_type, i});
+            if (line[i] != result.line[i] && !m_task_queue.contains({line_type, i})) {
+                m_task_queue.push({line_type, i});
             }
         }
         if (!set_line(index, result.line)) {

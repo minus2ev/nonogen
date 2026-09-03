@@ -6,6 +6,7 @@ SET(HEADERS
     src/common.h
     src/line_solver.h
     src/puzzle_solver.h
+    src/blocking_queue.h
 )
 
 SET(SOURCES

@@ -4,6 +4,7 @@
 #include <deque>
 
 #include "common.h"
+#include "blocking_queue.h"
 
 struct LineIndex {
     enum class LineType {
@@ -31,5 +32,5 @@ private:
     std::vector<std::vector<int>> m_col_clues;
     std::vector<std::vector<CellType>> m_grid;
     // note: dequeue instead of queue for search ability
-    std::deque<LineIndex> m_queue;
+    BlockingQueue<LineIndex> m_task_queue;
 };
