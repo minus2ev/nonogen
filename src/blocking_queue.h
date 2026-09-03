@@ -4,21 +4,35 @@
 #include <mutex>
 #include <condition_variable>
 #include <optional>
+#include <algorithm>
 
 template<typename T>
 class BlockingQueue {
 public:
     BlockingQueue() = default;
     void push(T value) {
-        {
-            std::lock_guard<std::mutex> lock(m_mutex);
-            m_queue.push_back(value);
+        std::lock_guard<std::mutex> lock(m_mutex);
+        if (m_stopped) {
+            return;
         }
+        m_queue.push_back(std::move(value));
         m_cv.notify_one();
+    }
+    bool push_unique(T value) {
+        std::lock_guard<std::mutex> lock(m_mutex);
+        if (m_stopped || std::find(m_queue.cbegin(), m_queue.cend(), value) != m_queue.cend()) {
+            return false;
+        }
+        m_queue.push_back(std::move(value));
+        m_cv.notify_one();
+        return true;
     }
     std::optional<T> pop() {
         std::unique_lock<std::mutex> lock(m_mutex);
         m_cv.wait(lock, [this] { return !m_queue.empty() || m_stopped; });
+        if (m_stopped) {
+            m_queue.clear();
+        }
         if (m_queue.empty()) {
             return std::nullopt;
         }

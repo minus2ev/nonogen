@@ -8,6 +8,8 @@ enum class CellType {
     Filled,
 };
 
+#define N_THREADS 8
+
 #ifdef NONOGEN_DEBUG
     #define PROTECTED_IN_DEBUG protected
 #else

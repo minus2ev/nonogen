@@ -17,6 +17,7 @@ std::vector<int> PuzzleSolver::get_clues(const LineIndex& index) {
 }
 
 std::vector<CellType> PuzzleSolver::get_line(const LineIndex& index) {
+    std::lock_guard<std::mutex> lock(m_grid_mutex);
     if (index.line_type == LineIndex::LineType::COL) {
         return m_grid[index.index];
     } else {
@@ -30,13 +31,14 @@ std::vector<CellType> PuzzleSolver::get_line(const LineIndex& index) {
 }
 
 bool PuzzleSolver::set_line(const LineIndex& index, const std::vector<CellType>& line) {
+    std::lock_guard<std::mutex> lock(m_grid_mutex);
     for (int x = 0; x < line.size(); ++x) {
         CellType& cell =
             index.line_type == LineIndex::LineType::COL
                 ? m_grid[index.index][x]
                 : m_grid[x][index.index];
-        if (cell == line[x]) {
-            // already known value
+        if (cell == line[x] || line[x] == CellType::Unknown) {
+            // already known value or unknown in partial deduction, do nothing
             continue;
         } else if (cell == CellType::Unknown) {
             // insert new value
@@ -69,43 +71,67 @@ bool PuzzleSolver::solve() {
     for (int i = 0; i < ranking.size(); ++i) {
         m_task_queue.push(std::get<0>(ranking[i]));
     }
+    int pending_tasks = ranking.size();
 
+    for (int n = 0; n < N_THREADS; ++n) {
+        m_workers.emplace_back([this] {
+            while (auto task = m_task_queue.pop()) {
+                const auto line = get_line(*task);
+                const auto clues = get_clues(*task);
+                LineSolver solver{line, clues};
+                m_result_queue.push({*task, solver.solve()});
+            }
+        });
+    }
+
+    bool solve_result = true;
     // solve loop
-    while (!m_task_queue.empty()) {
-        const auto index = m_task_queue.pop().value();
-        const auto line = get_line(index);
-        LineSolver solver{line, get_clues(index)};
-        const auto result = solver.solve();
-        if (result.error) {
+    while (pending_tasks > 0) {
+        auto result = m_result_queue.pop().value();
+        --pending_tasks;
+
+        if (result.result.error) {
             // line solver error
-            LineSolver::print_error(result);
+            LineSolver::print_error(result.result);
             std::cerr << "Clues: ";
-            for (int c : get_clues(index)) {
+            for (int c : get_clues(result.index)) {
                 std::cerr << c << " ";
             }
             std::cerr << std::endl;
-            return false;
+            solve_result = false;
+            break;
         }
-        auto line_type = index.line_type == LineIndex::LineType::COL
+        // schedule perpendicular lines for re-evaluation if they have changed
+        auto line_type = result.index.line_type == LineIndex::LineType::COL
             ? LineIndex::LineType::ROW
             : LineIndex::LineType::COL;
-        for (int i = 0; i < line.size(); ++i) {
-            if (line[i] != result.line[i] && !m_task_queue.contains({line_type, i})) {
-                m_task_queue.push({line_type, i});
-            }
-        }
-        if (!set_line(index, result.line)) {
+        const auto orig_line = get_line(result.index);
+        if (!set_line(result.index, result.result.line)) {
             // result contradiction
             std::cerr << "Result contradiction" << std::endl;
-            return false;
+            solve_result = false;
+            break;
+        }
+        for (int i = 0; i < result.result.line.size(); ++i) {
+            if (orig_line[i] != result.result.line[i]) {
+
+                if (m_task_queue.push_unique({line_type, i})) {
+                    ++pending_tasks;
+                }
+            }
         }
         print_grid(m_grid);
         std::cerr << std::endl;
     }
 
-    bool solved = true;
-    for (int i = 0; i < m_cols; ++i) {
-        solved &= std::find(m_grid[i].cbegin(), m_grid[i].cend(), CellType::Unknown) == m_grid[i].cend();
+    m_task_queue.terminate();
+    m_result_queue.terminate();
+    for (auto& worker : m_workers) {
+        worker.join();
     }
-    return solved;
+
+    for (int i = 0; i < m_cols; ++i) {
+        solve_result &= std::find(m_grid[i].cbegin(), m_grid[i].cend(), CellType::Unknown) == m_grid[i].cend();
+    }
+    return solve_result;
 }
