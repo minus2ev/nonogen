@@ -9,6 +9,7 @@ This project is an attempt to convert input images into verified, solvable Nonog
 ## Features
 
 * [done] **Bidirectional DP Solver:** Core deduction engine utilizing forward and backward DP passes to compute valid cell states.
+  * Multi-threaded solver is available in [mt_solver](https://github.com/minus2ev/nonogen/tree/mt_solver) branch, but due to high solve path linearity it's less effective than single-threaded.
 * [todo] **Image Processing & Generation:** Downsamples images and converts pixel density into clues to construct Nonogram layouts.
 * [todo] **Solvability Validation:** Ensures generated puzzles contain logical pathways before presentation.
 * [todo] **Interactive UI:** Solve, view, and interact with generated Nonograms directly.
@@ -23,9 +24,9 @@ This project is an attempt to convert input images into verified, solvable Nonog
 
 * **Image Preprocessing**: Grayscales, resizes, and threshold-binarizes an image into a black-and-white grid.
 * **Solvability Check (DP Engine)**:
-* * Computes forward and backward DP passes across all rows and columns.
-* * Evaluates cell intersection via can_be_filled() and can_be_empty().
-* * Verifies if the board can be logically resolved without blind guessing.
+  * Computes forward and backward DP passes across all rows and columns.
+  * Evaluates cell intersection via can_be_filled() and can_be_empty().
+  * Verifies if the board can be logically resolved without blind guessing.
 * **Interactive Play**: Renders the verified board into the UI for user solving.
 
 ### Contributing
