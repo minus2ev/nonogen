@@ -366,6 +366,4 @@ TEST_CASE("FullPuzzleSolve") {
             REQUIRE(((grid[x][y] == CellType::Empty && expected_raw[x][y] == 0) || (grid[x][y] == CellType::Filled && expected_raw[x][y] == 1)));
         }
     }
-
-    // ToDo: https://www.nonograms.org/nonograms/i/33101
 };
