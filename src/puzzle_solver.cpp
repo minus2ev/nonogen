@@ -10,13 +10,13 @@ PuzzleSolver::PuzzleSolver(const std::vector<std::vector<int>>& col_clues, const
       m_grid(col_clues.size(), std::vector<CellType>{row_clues.size(), CellType::Unknown}) {
 }
 
-std::vector<int> PuzzleSolver::get_clues(const LineIndex& index) {
+std::vector<int> PuzzleSolver::get_clues(const LineIndex& index) const {
     return index.line_type == LineIndex::LineType::COL
         ? m_col_clues[index.index]
         : m_row_clues[index.index];
 }
 
-std::vector<CellType> PuzzleSolver::get_line(const LineIndex& index) {
+std::vector<CellType> PuzzleSolver::get_line(const LineIndex& index) const {
     if (index.line_type == LineIndex::LineType::COL) {
         return m_grid[index.index];
     } else {
@@ -51,7 +51,10 @@ bool PuzzleSolver::set_line(const LineIndex& index, const std::vector<CellType>&
 
 bool PuzzleSolver::solve() {
     // rank rows and columns initially and fill the queue
-    using rank_t = std::tuple<LineIndex, int>;
+    using rank_t = struct {
+        LineIndex index;
+        int rank;
+    };
     std::vector<rank_t> ranking;
     for (int i = 0; i < m_cols; ++i) {
         int rank = std::accumulate(m_col_clues[i].cbegin(), m_col_clues[i].cend(), 0)
@@ -64,10 +67,10 @@ bool PuzzleSolver::solve() {
         ranking.push_back({{LineIndex::LineType::ROW, i}, rank});
     }
     std::sort(ranking.begin(), ranking.end(), [](const rank_t& a, const rank_t& b) {
-        return std::get<1>(a) > std::get<1>(b);
+        return a.rank > b.rank;
     });
-    for (int i = 0; i < ranking.size(); ++i) {
-        m_queue.push_back(std::get<0>(ranking[i]));
+    for (auto rank : ranking) {
+        m_queue.push_back(rank.index);
     }
 
     // solve loop
@@ -100,7 +103,6 @@ bool PuzzleSolver::solve() {
             std::cerr << "Result contradiction" << std::endl;
             return false;
         }
-        print_grid(m_grid);
         std::cerr << std::endl;
     }
 
