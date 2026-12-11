@@ -8,15 +8,14 @@ enum class CellType {
     Filled,
 };
 
-#ifdef NONOGEN_DEBUG
+#ifdef NONOGEN_TESTING
     #define PROTECTED_IN_DEBUG protected
 #else
     #define PROTECTED_IN_DEBUG private
 #endif
 
-#ifdef NONOGEN_DEBUG
-
 inline void print_line(const std::vector<CellType>& line) {
+#ifdef NONOGEN_TESTING
     for (int x = 0; x < line.size(); x++) {
         if (line[x] == CellType::Unknown) {
             std::cerr << "?";
@@ -27,9 +26,11 @@ inline void print_line(const std::vector<CellType>& line) {
         }
     }
     std::cerr << std::endl;
+#endif
 }
 
 inline void print_grid(const std::vector<std::vector<CellType>>& grid) {
+#ifdef NONOGEN_TESTING
     for (int y = 0; y < grid[0].size(); y++) {
         for (int x = 0; x < grid.size(); x++) {
             if (grid[x][y] == CellType::Unknown) {
@@ -42,6 +43,5 @@ inline void print_grid(const std::vector<std::vector<CellType>>& grid) {
         }
         std::cerr << std::endl;
     }
-}
-
 #endif
+}

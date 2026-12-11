@@ -18,18 +18,18 @@ struct LineIndex {
 class PuzzleSolver {
 public:
     PuzzleSolver(const std::vector<std::vector<int>>& col_clues, const std::vector<std::vector<int>>& row_clues);
-    std::vector<std::vector<CellType>> get_grid() { return m_grid; }
+    std::vector<std::vector<CellType>> get_grid() const { return m_grid; }
     bool solve();
 
 private:
-    std::vector<int> get_clues(const LineIndex& index);
-    std::vector<CellType> get_line(const LineIndex& index);
+    std::vector<int> get_clues(const LineIndex& index) const;
+    std::vector<CellType> get_line(const LineIndex& index) const;
     bool set_line(const LineIndex& index, const std::vector<CellType>& line);
 
     int m_rows, m_cols;
     std::vector<std::vector<int>> m_row_clues;
     std::vector<std::vector<int>> m_col_clues;
     std::vector<std::vector<CellType>> m_grid;
-    // note: dequeue instead of queue for search ability
+    // note: dequeue for search ability
     std::deque<LineIndex> m_queue;
 };
