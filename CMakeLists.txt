@@ -9,12 +9,14 @@ SET(HEADERS
     src/image_processor.h
     src/line_solver.h
     src/puzzle_solver.h
+    src/puzzle_generator.h
 )
 
 SET(SOURCES
     src/image_processor.cpp
     src/line_solver.cpp
     src/puzzle_solver.cpp
+    src/puzzle_generator.cpp
 )
 
 find_package(Qt6 REQUIRED COMPONENTS Gui Widgets)

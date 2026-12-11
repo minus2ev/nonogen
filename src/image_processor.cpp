@@ -1,9 +1,5 @@
 #include "image_processor.h"
 
-#include <QPainter>
-
-#include <string>
-
 ImageProcessor::ImageProcessor(const QString& image_source) {
     m_image.load(image_source);
 }
@@ -15,11 +11,14 @@ void ImageProcessor::process(int max_dimension, uint8_t threshold) {
         m_row_clues.clear();
         return;
     }
+
+    // keep original image intact
     QImage img = m_image;
     if (img.width() > max_dimension || img.height() > max_dimension) {
         img = img.scaled(max_dimension, max_dimension, Qt::KeepAspectRatio, Qt::SmoothTransformation);
     }
     img = img.convertToFormat(QImage::Format_Grayscale8);
+
     m_grid.clear();
     m_grid.reserve(img.height());
     for (int y = 0; y < img.height(); ++y) {

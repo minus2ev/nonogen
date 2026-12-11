@@ -9,6 +9,6 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(Catch2)
 include(Catch)
 
-add_executable(nonogen-test solver_test.cpp image_processor_test.cpp)
+add_executable(nonogen-test solver_test.cpp processor_test.cpp)
 target_link_libraries(nonogen-test PRIVATE Catch2::Catch2WithMain nonogen-lib Qt6::Gui)
 catch_discover_tests(nonogen-test)
